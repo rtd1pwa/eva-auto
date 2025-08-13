@@ -1,0 +1,8 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { @apply bg-slate-50 text-slate-800; }
+.card { @apply bg-white rounded-2xl border shadow p-4; }
+.btn { @apply px-4 py-2 rounded-lg border border-sky-500 bg-sky-500 text-white; }
+.btn-outline { @apply px-4 py-2 rounded-lg border border-sky-500 text-sky-600 bg-white; }
+.input { @apply border rounded-lg px-3 py-2 w-full; }
+.link { @apply text-sky-600 underline; }
+.sidebar { @apply w-64 bg-white border min-h-screen p-4; }

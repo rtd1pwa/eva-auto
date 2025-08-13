@@ -1,0 +1,7 @@
+name: Seed Registry
+on: workflow_dispatch
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "(Optional) สคริปต์ seed ชีต/ตรวจสุขภาพ API"

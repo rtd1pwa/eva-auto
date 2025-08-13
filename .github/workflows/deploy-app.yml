@@ -1,0 +1,29 @@
+name: Deploy App (Vercel)
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/deploy-app.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+
+      - name: Pull Vercel Env
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Set Env (API base URL)
+        run: |
+          # ปกติคุณควรตั้ง NEXT_PUBLIC_API_BASE_URL ใน Vercel Dashboard หรือ API Output URL จาก Job ก่อนหน้า
+          echo "NEXT_PUBLIC_API_BASE_URL=https://YOUR_CLOUD_RUN_URL" >> app/.env.production
+
+      - name: Deploy
+        run: |
+          cd app
+          vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }} --yes --scope=${{ secrets.VERCEL_ORG_ID }} --project=${{ secrets.VERCEL_PROJECT_ID }}

@@ -1,0 +1,40 @@
+name: Deploy API (Cloud Run)
+
+on:
+  push:
+    paths:
+      - 'api/**'
+      - '.github/workflows/deploy-api.yml'
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: 'auth'
+        name: 'Authenticate to Google Cloud'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.CLOUD_RUN_SA }}
+
+      - name: 'Set up Cloud SDK'
+        uses: 'google-github-actions/setup-gcloud@v2'
+
+      - name: Configure gcloud
+        run: |
+          gcloud config set project ${{ secrets.GCP_PROJECT_ID }}
+          gcloud config set run/region ${{ secrets.GCP_REGION }}
+
+      - name: Build & Push
+        run: |
+          cd api
+          gcloud builds submit --tag gcr.io/${{ secrets.GCP_PROJECT_ID }}/training-api:latest
+
+      - name: Deploy Cloud Run
+        run: |
+          gcloud run deploy ${{ secrets.CLOUD_RUN_SERVICE }}             --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/training-api:latest             --platform managed             --region ${{ secrets.GCP_REGION }}             --allow-unauthenticated             --service-account ${{ secrets.CLOUD_RUN_SA }}             --update-env-vars "REGISTRY_SHEET_ID=${{ secrets.REGISTRY_SHEET_ID }},PARENT_DRIVE_FOLDER_ID=${{ secrets.PARENT_DRIVE_FOLDER_ID }},TEMPLATE_SUBJECT_FORM_ID=${{ secrets.TEMPLATE_SUBJECT_FORM_ID }},TEMPLATE_PROJECT_FORM_ID=${{ secrets.TEMPLATE_PROJECT_FORM_ID }},LINE_CHANNEL_ACCESS_TOKEN=${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }},LINE_TO_ID=${{ secrets.LINE_TO_ID }}"
